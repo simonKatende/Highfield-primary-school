@@ -1,0 +1,41 @@
+services:
+  # WordPress Web Service
+  - type: web
+    name: highfield-primary-school
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: WORDPRESS_DB_HOST
+        fromDatabase:
+          name: highfield-db
+          property: host
+      - key: WORDPRESS_DB_USER
+        fromDatabase:
+          name: highfield-db
+          property: user
+      - key: WORDPRESS_DB_PASSWORD
+        fromDatabase:
+          name: highfield-db
+          property: password
+      - key: WORDPRESS_DB_NAME
+        fromDatabase:
+          name: highfield-db
+          property: database
+      - key: WORDPRESS_TABLE_PREFIX
+        value: wp_
+      - key: WORDPRESS_DEBUG
+        value: "0"
+      - key: WORDPRESS_CONFIG_EXTRA
+        value: |
+          define('FS_METHOD', 'direct');
+          define('DISALLOW_FILE_EDIT', false);
+
+databases:
+  # PostgreSQL Database (Render free tier uses PostgreSQL)
+  - name: highfield-db
+    databaseName: highfield_wp
+    user: wp_user
+    plan: free
+    postgresVersion: "14"
